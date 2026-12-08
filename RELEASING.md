@@ -9,12 +9,12 @@ You'll need:
 - **Xcode** (a recent version) and Command Line Tools.
 - **An Apple Developer account** with a `Developer ID Application` certificate in your login keychain.
 - **`create-dmg`**: `brew install create-dmg`.
-- **A `notarytool` keychain profile.** Generate an app-specific password at <https://appleid.apple.com> → Sign-In and Security → App-Specific Passwords, then:
+- **A `notarytool` keychain profile.** Run `notary-setup` once (creates the `ASC_NOTARY` keychain profile from the App Store Connect API key). By hand, with an App Store Connect API key:
   ```bash
-  xcrun notarytool store-credentials YOUR_PROFILE_NAME \
-      --apple-id YOUR_APPLE_ID --team-id YOUR_TEAM_ID
+  xcrun notarytool store-credentials ASC_NOTARY \
+      --key AuthKey_XXXXXXXXXX.p8 --key-id XXXXXXXXXX --issuer YOUR_ISSUER_ID
   ```
-  GraphClick's `scripts/release.sh` defaults to a profile named `GC_NOTARY`; override with `NOTARY_PROFILE=…`.
+  GraphClick's `scripts/release.sh` defaults to the `ASC_NOTARY` profile and checks it before building; override with `NOTARY_PROFILE=…`.
 - **Sparkle EdDSA private key** in your login keychain. The same key is shared with AudioXplorer (and any other Arizona Software app) — you don't generate a new one per app. If this is a fresh machine, restore it from your password manager and re-import:
   ```bash
   scripts/sparkle/generate_keys -f /path/to/key/file
@@ -77,7 +77,7 @@ After publishing, confirm the update path actually works:
 
 - **`notarytool` rejects the submission** — fetch the log to see why:
   ```bash
-  xcrun notarytool log <submission-id> --keychain-profile YOUR_PROFILE_NAME
+  xcrun notarytool log <submission-id> --keychain-profile ASC_NOTARY
   ```
 - **`generate_appcast` not found** — the Sparkle CLI tools live in `scripts/sparkle/`, not inside `Frameworks/Sparkle.framework`. The release script knows the right path; if you invoke `generate_appcast` manually, point at `scripts/sparkle/generate_appcast`.
 - **Sparkle reports "you're up to date" after publishing** — the appcast version must be strictly greater than the locally installed `CFBundleVersion`. Bump *both* the short version and the build/CFBundleVersion when releasing.
